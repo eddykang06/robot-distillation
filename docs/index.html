@@ -18,16 +18,13 @@
         <div class="column has-text-centered">
           <h1 class="title is-1 publication-title">On-Policy Distillation for Robot-Use Agents</h1>
           <div class="is-size-5 publication-authors">
-            <span class="author-block">Eric Ge<sup>1*</sup>,</span>
-            <span class="author-block">Eddy Kang<sup>1*</sup>,</span>
-            <span class="author-block">Sophie Zeng<sup>1*</sup>,</span>
-            <span class="author-block">Jennie Pan<sup>1*</sup></span>
+            <span class="author-block">Eric Ge,</span>
+            <span class="author-block">Eddy Kang,</span>
+            <span class="author-block">Sophie Zeng,</span>
+            <span class="author-block">Jennie Pan</span>
           </div>
           <div class="is-size-5 publication-authors">
-            <span class="author-block"><sup>1</sup>Harvard University</span>
-          </div>
-          <div class="is-size-6 publication-authors">
-            <span class="author-block"><sup>*</sup>Equal contribution</span>
+            <span class="author-block">Harvard University</span>
           </div>
           <div class="column has-text-centered">
             <div class="publication-links">
@@ -52,24 +49,95 @@
   </div>
 </section>
 
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <img src="./static/images/pipeline.png" alt="Our distillation pipeline: supervised fine-tuning, on-policy distillation, and the thinking cap">
+      <h2 class="subtitle has-text-centered">
+        <b>Our distillation pipeline.</b> (1) SFT trains the student on the teacher's successful episodes, and
+        compressed SFT on episodes in which the teacher keeps the first of two samples in each round. (2) On-policy
+        distillation rolls out the student on batches of LIBERO episodes; the teacher scores every generated token,
+        and the student takes a policy-gradient step on the per-token advantage. (3) At inference, the thinking cap
+        closes any round's reasoning after 16,384 tokens and asks for an action.
+      </h2>
+    </div>
+  </div>
+</section>
+
 <section class="section">
   <div class="container is-max-desktop">
     <div class="columns is-centered has-text-centered">
       <div class="column is-four-fifths">
         <h2 class="title is-3">Abstract</h2>
-        <div class="content has-text-justified"></div>
+        <div class="content has-text-justified">
+          <p>
+            Robot-use agents reason in text before taking each action, which can make them slow. We distill the 27B
+            PEAR policy into a Qwen3.5-9B student through supervised fine-tuning (SFT) and on-policy distillation (OPD).
+            The teacher scores tokens from the student's own simulated rollouts. On 400 matched LIBERO episodes, OPD
+            raises success from 53.50% to 58.75%. We also train on shorter demonstrations selected by sampling two
+            teacher responses and keeping the first valid action. The students decode about 1.6&times; as fast as the
+            teacher on H200s, but repeated reasoning increases their mean time per episode. A 16,384-token cap per
+            reasoning round raises the distilled student's success to 61.50% and reduces its mean time from 12.6 to 9.9
+            minutes on the 80-episode timing set. The teacher averages 10.6 minutes.
+          </p>
+        </div>
       </div>
     </div>
     <div class="columns is-centered">
       <div class="column is-four-fifths">
         <h2 class="title is-3">Method</h2>
-        <div class="content has-text-justified"></div>
+        <div class="content has-text-justified">
+          <p>
+            <b>SFT.</b> Each student is trained on the teacher's successful episodes (up to 25 per task) in the same
+            context format as at inference, minimizing the negative log-likelihood of the teacher's tokens.
+            <b>Compressed SFT</b> uses episodes in which the teacher samples two responses in each round and keeps the
+            first to finish with a usable action.
+          </p>
+          <p>
+            <b>On-policy distillation.</b> Starting from the SFT checkpoint, the student trains on its own episodes. For
+            each generated token, the advantage is
+            <i>A<sub>t</sub></i> = log &pi;<sub>teacher</sub>(<i>x<sub>t</sub></i> | <i>x</i><sub>&lt;t</sub>) &minus;
+            log &pi;<sub>rollout</sub>(<i>x<sub>t</sub></i> | <i>x</i><sub>&lt;t</sub>), whose expectation is the
+            negative reverse KL from the student to the teacher. The student takes one clipped policy-gradient step per
+            batch, with no task reward.
+          </p>
+          <p>
+            <b>Thinking cap.</b> Distilled students sometimes loop, repeating the same reasoning until the episode's
+            token budget runs out. At inference, we close any round's reasoning after 16,384 tokens with a fixed
+            sentence and <code>&lt;/think&gt;</code>, and the model writes its action.
+          </p>
+        </div>
       </div>
     </div>
     <div class="columns is-centered">
       <div class="column is-four-fifths">
         <h2 class="title is-3">Results</h2>
-        <div class="content has-text-justified"></div>
+        <div class="content has-text-justified">
+          <p>
+            Success rate (%) on LIBERO (400 episodes) and mean time per episode (80 episodes, H200). Speedup is the
+            teacher's mean time divided by the model's.
+          </p>
+          <table class="table is-narrow is-fullwidth">
+            <thead>
+              <tr><th>Model</th><th>Spatial</th><th>Object</th><th>Goal</th><th>Long</th><th>Mean</th><th>Time (min)</th><th>Speedup</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Teacher 27B, xhigh</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>73.00</td><td>10.6</td><td>1.00</td></tr>
+              <tr><td>Teacher 27B, low</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>20.25</td><td>&ndash;</td><td>&ndash;</td></tr>
+              <tr><td>SFT</td><td>72</td><td>76</td><td>41</td><td>25</td><td>53.50</td><td>10.9</td><td>0.98</td></tr>
+              <tr><td>Compressed SFT</td><td>70</td><td>82</td><td>44</td><td>33</td><td>57.25</td><td>12.2</td><td>0.87</td></tr>
+              <tr><td>SFT + OPD</td><td>79</td><td>87</td><td>46</td><td>23</td><td>58.75</td><td>12.6</td><td>0.84</td></tr>
+              <tr><td>SFT + OPD + thinking cap</td><td>81</td><td>89</td><td>50</td><td>26</td><td><b>61.50</b></td><td><b>9.9</b></td><td><b>1.07</b></td></tr>
+            </tbody>
+          </table>
+          <p>
+            Students decode 1.6&times; as fast as the teacher (148 vs. 92 tokens/s), but more of their episodes run
+            until the token budget (9 of 80 for the teacher, 21 for SFT, 27 for compressed SFT, 30 for OPD). With the
+            thinking cap, budget-ended episodes fall to 23 and capped OPD is the only student faster per episode than
+            the teacher. On the 480-episode LIBERO-Pro subset, SFT reaches 44.79%, SFT + OPD 48.54%, and the teacher
+            61.67%.
+          </p>
+        </div>
       </div>
     </div>
   </div>
@@ -78,6 +146,12 @@
 <section class="section" id="BibTeX">
   <div class="container is-max-desktop content">
     <h2 class="title">BibTeX</h2>
+    <pre><code>@misc{ge2026robotdistillation,
+  title  = {On-Policy Distillation for Robot-Use Agents},
+  author = {Ge, Eric and Kang, Eddy and Zeng, Sophie and Pan, Jennie},
+  year   = {2026},
+  note   = {COMPSCI 2420 final project, Harvard University}
+}</code></pre>
   </div>
 </section>
 
