@@ -156,23 +156,59 @@ body {
   border-radius: 5px;
 }
 
+/* long display math scrolls on its own instead of widening the page */
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.2em 0; }
+
 /* episode viewer */
-#episode-viewer video { width: 100%; display: block; background: #fff; }
-#episode-viewer .ev-caption { font-size: 0.95rem; margin-bottom: 0.5rem; }
-#episode-viewer .ev-ok { color: #147372; font-weight: 600; }
-#episode-viewer .ev-fail { color: #b23b2e; font-weight: 600; }
-#episode-viewer .ev-dim { color: #687c91; font-size: 0.85rem; }
-#episode-viewer .ev-scrub { position: relative; display: flex; height: 14px; margin-top: 6px; cursor: pointer; }
-#episode-viewer .ev-seg { height: 100%; background: #dce5ed; border-right: 2px solid #fff; }
-#episode-viewer .ev-seg:hover { background: #b9c8d6; }
-#episode-viewer .ev-seg.ev-active { background: #147372; }
-#episode-viewer .ev-head { position: absolute; top: -3px; width: 2px; height: 20px; background: #e0623a; pointer-events: none; }
-#episode-viewer .ev-controls { display: flex; justify-content: space-between; align-items: center; margin: 0.4rem 0 0.8rem; }
-#episode-viewer .ev-round { font-weight: 600; margin-bottom: 0.3rem; }
-#episode-viewer .ev-reasoning { white-space: pre-wrap; font-size: 0.82rem; line-height: 1.45; max-height: 18rem;
-  overflow-y: auto; background: #f6f8fa; border-radius: 6px; padding: 0.6rem 0.8rem; }
-#episode-viewer .ev-gap { color: #687c91; font-style: italic; }
-#episode-viewer .ev-toggle { font-size: 0.85rem; }
-#episode-viewer .ev-label { font-size: 0.8rem; color: #687c91; margin: 0.6rem 0 0.2rem; text-transform: uppercase; letter-spacing: 0.03em; }
-#episode-viewer .ev-action { font-size: 0.82rem; padding: 0.5rem 0.8rem; margin: 0; }
-#episode-viewer canvas { width: 100%; max-width: 300px; touch-action: none; cursor: grab; border: 1px solid #dce5ed; border-radius: 6px; }
+#episode-viewer { --ink: #182c42; --slate: #687c91; --teal: #147372; --grid: #dce5ed; --soft: #f5f7f9; color: var(--ink); }
+#episode-viewer .ev-tabs { font-family: 'Google Sans', sans-serif; margin-bottom: 1rem; }
+#episode-viewer .ev-tabs a { color: var(--slate); }
+#episode-viewer .ev-tabs li.is-active a { color: var(--ink); border-bottom-color: var(--ink); }
+#episode-viewer .ev-caption { font-family: 'Google Sans', sans-serif; text-align: center; margin-bottom: 0.75rem; line-height: 1.6; }
+#episode-viewer .ev-caption .tag { vertical-align: 1px; }
+#episode-viewer .ev-stage { position: relative; aspect-ratio: 968 / 480; background: var(--soft); border-radius: 6px; overflow: hidden; }
+#episode-viewer .ev-stage video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0;
+  transition: opacity 0.25s ease; cursor: pointer; }
+#episode-viewer .ev-stage video.is-shown { opacity: 1; }
+#episode-viewer .ev-bar { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.6rem; }
+#episode-viewer .ev-play { flex: none; width: 2.25em; padding: 0; }
+#episode-viewer .ev-play svg { flex: none; width: 10px; height: 10px; }
+#episode-viewer .ev-scrub { position: relative; flex: 1; display: flex; height: 12px; border-radius: 6px; overflow: hidden;
+  cursor: pointer; touch-action: none; background: var(--grid); }
+#episode-viewer .ev-seg { height: 100%; background: var(--grid); box-shadow: inset -2px 0 0 #fff; transition: background 0.15s; }
+#episode-viewer .ev-seg:hover { background: #c6d3df; }
+#episode-viewer .ev-seg.is-active { background: #9fc5c4; }
+#episode-viewer .ev-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(20, 115, 114, 0.35);
+  pointer-events: none; }
+#episode-viewer .ev-head { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: var(--teal);
+  pointer-events: none; }
+#episode-viewer .ev-time { flex: none; font-size: 0.8rem; color: var(--slate); font-variant-numeric: tabular-nums;
+  min-width: 5.5em; text-align: right; }
+#episode-viewer .ev-speed-wrap { flex: none; }
+#episode-viewer .ev-note { font-size: 0.8rem; color: var(--slate); margin: 0.45rem 0 1.25rem; }
+#episode-viewer .ev-panels { margin-top: 0; }
+#episode-viewer .ev-round { font-family: 'Google Sans', sans-serif; font-weight: 600; margin-bottom: 0.4rem; }
+#episode-viewer .ev-round .ev-meta { font-weight: 400; color: var(--slate); font-size: 0.9rem; }
+#episode-viewer .ev-reasoning { white-space: pre-wrap; font-size: 0.85rem; line-height: 1.55; height: 15rem; overflow-y: auto;
+  background: var(--soft); border-radius: 6px; padding: 0.7rem 0.9rem; overscroll-behavior: contain; }
+#episode-viewer .ev-gap { color: var(--slate); font-style: italic; }
+#episode-viewer .ev-under { height: 1.6rem; padding-top: 0.25rem; font-size: 0.85rem; }
+#episode-viewer .ev-toggle { color: var(--teal); }
+#episode-viewer .ev-label { font-family: 'Google Sans', sans-serif; font-size: 0.8rem; color: var(--slate);
+  text-transform: uppercase; letter-spacing: 0.04em; margin: 0.6rem 0 0.35rem; }
+#episode-viewer .ev-hint { text-transform: none; letter-spacing: 0; margin-left: 0.3rem; color: #9aa9b8; }
+#episode-viewer .ev-action { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+#episode-viewer .ev-action .tag { background: var(--soft); color: var(--ink); font-variant-numeric: tabular-nums; }
+#episode-viewer .ev-action .tag b { color: var(--slate); font-weight: 400; margin-right: 0.3em; }
+#episode-viewer .ev-action .tag.is-moved { background: #e3f0ef; }
+#episode-viewer .ev-plot { display: block; width: 100%; aspect-ratio: 1 / 1; max-height: 20rem; touch-action: none; cursor: grab;
+  background: var(--soft); border-radius: 6px; }
+#episode-viewer .ev-plot:active { cursor: grabbing; }
+#episode-viewer .ev-placeholder { text-align: center; color: var(--slate); padding: 3rem 1rem; background: var(--soft);
+  border-radius: 6px; }
+@media (max-width: 768px) {
+  #episode-viewer .ev-tabs ul { flex-wrap: wrap; justify-content: center; flex-shrink: 1; }
+  #episode-viewer .ev-tabs li a { padding: 0.45em 0.6em; font-size: 0.85rem; }
+  #episode-viewer .ev-time { min-width: 0; }
+  #episode-viewer .ev-reasoning { height: 12rem; }
+}

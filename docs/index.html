@@ -131,6 +131,7 @@
             Success (%) on 400 LIBERO episodes (every fifth initial state) and mean time per episode on a separate
             80-episode timing set on H200s. Speedup is the teacher's time divided by the model's.
           </p>
+          <div class="table-container">
           <table class="table is-narrow is-fullwidth">
             <thead>
               <tr><th>Model</th><th>Spatial</th><th>Object</th><th>Goal</th><th>Long</th><th>Mean</th><th>Time (min)</th><th>Speedup</th></tr>
@@ -144,6 +145,7 @@
               <tr><td>SFT + OPD + thinking cap</td><td>81</td><td>89</td><td>50</td><td>26</td><td><b>61.50</b></td><td><b>9.9</b></td><td><b>1.07</b></td></tr>
             </tbody>
           </table>
+          </div>
           <ul>
             <li><b>Accuracy.</b> OPD raises success over SFT by 5.25 points (54 episodes solved only by OPD vs. 33 only
               by SFT, exact McNemar \(p = 0.031\)). The thinking cap adds 2.75 more.</li>
@@ -163,7 +165,7 @@
       <div class="column is-four-fifths">
         <h2 class="title is-3 has-text-centered">Episodes</h2>
         <div id="episode-viewer">
-          <div class="tabs is-small is-centered ev-tabs">
+          <div class="tabs is-centered ev-tabs">
             <ul>
               <li class="is-active" data-id="teacher"><a>27B Teacher</a></li>
               <li data-id="opd"><a>9B SFT+OPD</a></li>
@@ -172,30 +174,37 @@
           </div>
           <div class="ev-body">
             <p class="ev-caption"></p>
-            <video muted playsinline controls preload="metadata"></video>
-            <div class="ev-scrub"></div>
-            <div class="ev-controls">
-              <span class="ev-dim">Replayed in LIBERO (main camera, wrist camera top right). Click a segment to jump to a round.</span>
-              <label class="ev-dim">Speed
-                <select class="ev-speed"><option value="0.25">0.25&times;</option><option value="0.5" selected>0.5&times;</option><option value="1">1&times;</option></select>
-              </label>
+            <div class="ev-stage"></div>
+            <div class="ev-bar">
+              <button class="button is-small is-rounded is-dark ev-play" aria-label="Play or pause"></button>
+              <div class="ev-scrub" role="slider" aria-label="Episode position"></div>
+              <span class="ev-time">0:00</span>
+              <div class="select is-small is-rounded ev-speed-wrap">
+                <select class="ev-speed" aria-label="Playback speed">
+                  <option value="0.5">0.5&times;</option><option value="1" selected>1&times;</option><option value="2">2&times;</option>
+                </select>
+              </div>
             </div>
+            <p class="ev-note">Replayed in LIBERO at real time: main camera (left) and wrist camera (right).
+              Each segment is one round of reasoning and one action; click or drag to move.</p>
             <div class="columns ev-panels">
-              <div class="column is-two-thirds">
+              <div class="column is-7">
                 <p class="ev-round"></p>
                 <div class="ev-reasoning"></div>
-                <a class="ev-toggle">Show full reasoning</a>
-                <p class="ev-label">Action (change in centimeters and radians)</p>
-                <pre class="ev-action"></pre>
+                <div class="ev-under">
+                  <a class="ev-toggle">Show full reasoning</a>
+                </div>
+                <p class="ev-label">Action</p>
+                <div class="ev-action"></div>
               </div>
-              <div class="column">
-                <p class="ev-label">Gripper path (drag to rotate)</p>
-                <canvas width="300" height="260"></canvas>
+              <div class="column is-5">
+                <p class="ev-label">Gripper path <span class="ev-hint">drag to rotate</span></p>
+                <canvas class="ev-plot"></canvas>
               </div>
             </div>
           </div>
-          <div class="ev-placeholder" style="display:none">
-            <p class="ev-dim">Coming soon: episodes where OPD loops until its token budget runs out, and the same
+          <div class="ev-placeholder" hidden>
+            <p>Coming soon: episodes where the student loops until its token budget runs out, and the same
               episodes with the thinking cap.</p>
           </div>
         </div>
