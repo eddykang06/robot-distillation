@@ -56,6 +56,10 @@
   <div class="container is-max-desktop">
     <div class="hero-body">
       <img src="./static/images/pipeline.png" alt="Our distillation pipeline: supervised fine-tuning, on-policy distillation, and the thinking cap">
+      <h2 class="subtitle has-text-centered">
+        We distill the 27B PEAR robot-use agent into a 9B student with supervised fine-tuning and on-policy
+        distillation, then bound looping at inference with a thinking cap.
+      </h2>
     </div>
   </div>
 </section>
@@ -65,19 +69,87 @@
     <div class="columns is-centered has-text-centered">
       <div class="column is-four-fifths">
         <h2 class="title is-3">Abstract</h2>
-        <div class="content has-text-justified"></div>
+        <div class="content has-text-justified">
+          <p>
+            Robot-use agents reason in text before taking each action, which can make them slow. We distill the 27B
+            PEAR policy into a Qwen3.5-9B student through supervised fine-tuning (SFT) and on-policy distillation (OPD),
+            in which the teacher scores every token of the student's own simulated rollouts. On 400 matched LIBERO
+            episodes, OPD raises success from 53.50% to 58.75%. The students decode about 1.6&times; as fast as the
+            teacher on H200s, but repeated reasoning makes their average episode slower. A 16,384-token cap per
+            reasoning round raises the distilled student's success to 61.50% and cuts its mean time from 12.6 to 9.9
+            minutes per episode, below the teacher's 10.6.
+          </p>
+        </div>
       </div>
     </div>
     <div class="columns is-centered">
       <div class="column is-four-fifths">
         <h2 class="title is-3">Method</h2>
-        <div class="content has-text-justified"></div>
+        <div class="content has-text-justified">
+          <p>
+            <b>Teacher and student.</b> The teacher is PEAR's Qwen3.8-27B, trained with reinforcement learning in
+            simulation to reason before outputting end-effector moves. Each student starts from Qwen3.5-9B with the
+            teacher's chat template. An episode alternates rounds of observation (camera images and robot state),
+            reasoning, and action.
+          </p>
+          <p>
+            <b>1. Supervised fine-tuning.</b> The student learns the teacher's format and reasoning from 819 successful
+            teacher episodes (up to 25 per LIBERO task), with a token-level negative log-likelihood loss.
+            <b>Compressed SFT</b> instead trains on episodes where the teacher samples two responses each round and keeps
+            the first to finish with a usable action, which favors shorter reasoning.
+          </p>
+          <p>
+            <b>2. On-policy distillation.</b> SFT only sees states the teacher visits, so the student's mistakes
+            compound in closed loop. OPD trains on the student's own episodes: the student acts in LIBERO, the frozen
+            teacher scores every generated token in one forward pass, and the student takes a clipped policy-gradient
+            step on the per-token advantage
+            <i>A<sub>t</sub></i> = log &pi;<sub>teacher</sub>(<i>x<sub>t</sub></i> | <i>x</i><sub>&lt;t</sub>) &minus;
+            log &pi;<sub>&theta;</sub>(<i>x<sub>t</sub></i> | <i>x</i><sub>&lt;t</sub>),
+            whose expectation is the negative reverse KL to the teacher. No task reward is used. We run 100 updates of
+            32 episodes from the SFT checkpoint.
+          </p>
+          <p>
+            <b>3. Thinking cap.</b> Distilled students sometimes loop, repeating the same reasoning until the episode's
+            token budget runs out. At inference, without retraining, we close any round's reasoning after 16,384 tokens
+            with a fixed sentence and <code>&lt;/think&gt;</code>, and the model writes its action.
+          </p>
+        </div>
       </div>
     </div>
     <div class="columns is-centered">
       <div class="column is-four-fifths">
         <h2 class="title is-3">Results</h2>
-        <div class="content has-text-justified"></div>
+        <div class="content has-text-justified">
+          <p>
+            Success (%) on 400 LIBERO episodes (every fifth initial state) and mean time per episode on a separate
+            80-episode timing set on H200s. Speedup is the teacher's time divided by the model's.
+          </p>
+          <table class="table is-narrow is-fullwidth">
+            <thead>
+              <tr><th>Model</th><th>Spatial</th><th>Object</th><th>Goal</th><th>Long</th><th>Mean</th><th>Time (min)</th><th>Speedup</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Teacher 27B, xhigh</td><td>86</td><td>96</td><td>59</td><td>51</td><td>73.00</td><td>10.6</td><td>1.00</td></tr>
+              <tr><td>Teacher 27B, low</td><td>28</td><td>32</td><td>16</td><td>5</td><td>20.25</td><td>&ndash;</td><td>&ndash;</td></tr>
+              <tr><td>SFT</td><td>72</td><td>76</td><td>41</td><td>25</td><td>53.50</td><td>10.9</td><td>0.98</td></tr>
+              <tr><td>Compressed SFT</td><td>70</td><td>82</td><td>44</td><td>33</td><td>57.25</td><td>12.2</td><td>0.87</td></tr>
+              <tr><td>SFT + OPD</td><td>79</td><td>87</td><td>46</td><td>23</td><td>58.75</td><td>12.6</td><td>0.84</td></tr>
+              <tr><td>SFT + OPD + thinking cap</td><td>81</td><td>89</td><td>50</td><td>26</td><td><b>61.50</b></td><td><b>9.9</b></td><td><b>1.07</b></td></tr>
+            </tbody>
+          </table>
+          <ul>
+            <li><b>Accuracy.</b> OPD raises success over SFT by 5.25 points (54 episodes solved only by OPD vs. 33 only
+              by SFT, exact McNemar <i>p</i> = 0.031). The thinking cap adds 2.75 more.</li>
+            <li><b>Speed.</b> Students decode 1.6&times; as fast as the teacher (148 vs. 92 tokens/s) and finish
+              successful episodes 1.3&ndash;1.6&times; faster, but more of their episodes loop until the token budget
+              (9 of 80 for the teacher, 21 for SFT, 30 for OPD). With the cap, OPD is the only student faster per episode
+              than the teacher.</li>
+            <li><b>Generalization.</b> On 480 LIBERO-Pro episodes with perturbed tasks, OPD reaches 48.54% vs. 44.79%
+              for SFT and 61.67% for the teacher (<i>p</i> = 0.10, not significant).</li>
+            <li><b>Limitations.</b> 320 of the 400 LIBERO episodes use initial states in OPD's training pool, and
+              variation across training seeds is unmeasured.</li>
+          </ul>
+        </div>
       </div>
     </div>
   </div>
@@ -86,6 +158,12 @@
 <section class="section" id="BibTeX">
   <div class="container is-max-desktop content">
     <h2 class="title">BibTeX</h2>
+    <pre><code>@misc{ge2026robotdistillation,
+  title  = {On-Policy Distillation for Robot-Use Agents},
+  author = {Ge, Eric and Kang, Eddy and Zeng, Sophie and Pan, Jennie},
+  year   = {2026},
+  note   = {COMPSCI 2420 final project, Harvard University}
+}</code></pre>
   </div>
 </section>
 
