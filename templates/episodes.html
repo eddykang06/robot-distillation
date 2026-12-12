@@ -1,0 +1,44 @@
+        <div id="episode-viewer">
+          <div class="tabs is-centered ev-tabs">
+            <ul>
+              <li class="is-active" data-id="teacher"><a>27B Teacher</a></li>
+              <li data-id="opd"><a>9B SFT+OPD</a></li>
+              <!-- <li data-id=""><a>9B SFT + OPD with Thinking Cap</a></li> (added when the capped episodes land) -->
+            </ul>
+          </div>
+          <div class="ev-body">
+            <p class="ev-caption"></p>
+            <div class="ev-stage"></div>
+            <div class="ev-bar">
+              <button class="button is-small is-rounded is-dark ev-play" aria-label="Play or pause"></button>
+              <div class="ev-scrub" role="slider" aria-label="Episode position"></div>
+              <span class="ev-time">0:00</span>
+              <div class="select is-small is-rounded ev-speed-wrap">
+                <select class="ev-speed" aria-label="Playback speed">
+                  <option value="0.5" selected>0.5&times;</option><option value="1">1&times;</option><option value="2">2&times;</option>
+                </select>
+              </div>
+            </div>
+            <p class="ev-note">Replayed in LIBERO at real time: main camera (left) and wrist camera (right).
+              Each segment is one round of reasoning and one action; click or drag to move.</p>
+            <div class="columns ev-panels">
+              <div class="column is-7">
+                <p class="ev-round"></p>
+                <div class="ev-reasoning"></div>
+                <div class="ev-under">
+                  <a class="ev-toggle">Show full reasoning</a>
+                </div>
+                <p class="ev-label">Action</p>
+                <div class="ev-action"></div>
+              </div>
+              <div class="column is-5">
+                <p class="ev-label">Gripper path <span class="ev-hint">drag to rotate</span></p>
+                <canvas class="ev-plot"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="ev-placeholder" hidden>
+            <p>Coming soon: episodes where the student loops until its token budget runs out, and the same
+              episodes with the thinking cap.</p>
+          </div>
+        </div>
