@@ -155,3 +155,24 @@ body {
 #interpolation-image-wrapper img {
   border-radius: 5px;
 }
+
+/* episode viewer */
+#episode-viewer video { width: 100%; display: block; background: #fff; }
+#episode-viewer .ev-caption { font-size: 0.95rem; margin-bottom: 0.5rem; }
+#episode-viewer .ev-ok { color: #147372; font-weight: 600; }
+#episode-viewer .ev-fail { color: #b23b2e; font-weight: 600; }
+#episode-viewer .ev-dim { color: #687c91; font-size: 0.85rem; }
+#episode-viewer .ev-scrub { position: relative; display: flex; height: 14px; margin-top: 6px; cursor: pointer; }
+#episode-viewer .ev-seg { height: 100%; background: #dce5ed; border-right: 2px solid #fff; }
+#episode-viewer .ev-seg:hover { background: #b9c8d6; }
+#episode-viewer .ev-seg.ev-active { background: #147372; }
+#episode-viewer .ev-head { position: absolute; top: -3px; width: 2px; height: 20px; background: #e0623a; pointer-events: none; }
+#episode-viewer .ev-controls { display: flex; justify-content: space-between; align-items: center; margin: 0.4rem 0 0.8rem; }
+#episode-viewer .ev-round { font-weight: 600; margin-bottom: 0.3rem; }
+#episode-viewer .ev-reasoning { white-space: pre-wrap; font-size: 0.82rem; line-height: 1.45; max-height: 18rem;
+  overflow-y: auto; background: #f6f8fa; border-radius: 6px; padding: 0.6rem 0.8rem; }
+#episode-viewer .ev-gap { color: #687c91; font-style: italic; }
+#episode-viewer .ev-toggle { font-size: 0.85rem; }
+#episode-viewer .ev-label { font-size: 0.8rem; color: #687c91; margin: 0.6rem 0 0.2rem; text-transform: uppercase; letter-spacing: 0.03em; }
+#episode-viewer .ev-action { font-size: 0.82rem; padding: 0.5rem 0.8rem; margin: 0; }
+#episode-viewer canvas { width: 100%; max-width: 300px; touch-action: none; cursor: grab; border: 1px solid #dce5ed; border-radius: 6px; }

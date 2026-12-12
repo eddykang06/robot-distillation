@@ -159,6 +159,49 @@
         </div>
       </div>
     </div>
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Episodes</h2>
+        <div id="episode-viewer">
+          <div class="tabs is-small is-centered ev-tabs">
+            <ul>
+              <li class="is-active" data-id="opd"><a>SFT + OPD: succeeds</a></li>
+              <li data-id="sft"><a>SFT: fails (same episode)</a></li>
+              <li data-id="teacher"><a>Teacher: LIBERO-10</a></li>
+              <li data-id=""><a>Thinking cap</a></li>
+            </ul>
+          </div>
+          <div class="ev-body">
+            <p class="ev-caption"></p>
+            <video muted playsinline controls preload="metadata"></video>
+            <div class="ev-scrub"></div>
+            <div class="ev-controls">
+              <span class="ev-dim">Replayed in LIBERO (main camera, wrist camera top right). Click a segment to jump to a round.</span>
+              <label class="ev-dim">Speed
+                <select class="ev-speed"><option value="0.25">0.25&times;</option><option value="0.5" selected>0.5&times;</option><option value="1">1&times;</option></select>
+              </label>
+            </div>
+            <div class="columns ev-panels">
+              <div class="column is-two-thirds">
+                <p class="ev-round"></p>
+                <div class="ev-reasoning"></div>
+                <a class="ev-toggle">Show full reasoning</a>
+                <p class="ev-label">Action (change in centimeters and radians)</p>
+                <pre class="ev-action"></pre>
+              </div>
+              <div class="column">
+                <p class="ev-label">Gripper path (drag to rotate)</p>
+                <canvas width="300" height="260"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="ev-placeholder" style="display:none">
+            <p class="ev-dim">Coming soon: episodes where OPD loops until its token budget runs out, and the same
+              episodes with the thinking cap.</p>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -193,5 +236,6 @@
   </div>
 </footer>
 
+<script defer src="./static/js/episodes.js"></script>
 </body>
 </html>
