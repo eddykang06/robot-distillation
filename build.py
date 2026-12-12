@@ -1,7 +1,7 @@
 """Build the project page from Markdown: content/page.md + templates/ -> docs/index.html.
 
 Edit content/page.md (e.g. in Obsidian): front matter for the header, then one `# Heading` per section, in page
-order. `# Abstract` gets the abstract layout, `# Episodes` inserts the episode viewer, `# BibTeX` takes a code block.
+order; `##` inside a section is a subheader. `# Abstract` gets the abstract layout, `# Episodes` inserts the episode viewer, `# BibTeX` takes a code block.
 Math: $...$ inline and $$...$$ on their own lines (rendered by KaTeX). Run `python build.py` (needs `markdown`).
 """
 
@@ -38,6 +38,8 @@ def to_html(text):
 
     text = re.sub(r"\$\$(.+?)\$\$|(?<![\\$])\$(?!\s)([^$\n]+?)(?<!\s)\$", stash, text, flags=re.S)
     out = markdown.markdown(text, extensions=["tables"])
+    # `# ` starts a page section, so inside a section `##` is a subheader: shown as h4, `###` as h5, and so on
+    out = re.sub(r"<(/?)h([2-4])>", lambda m: f"<{m.group(1)}h{int(m.group(2)) + 2}>", out)
     out = out.replace("<strong>", "<b>").replace("</strong>", "</b>").replace("<em>", "<i>").replace("</em>", "</i>")
     out = out.replace("<table>", '<div class="table-container">\n<table class="table is-narrow is-fullwidth">')
     out = out.replace("</table>", "</table>\n</div>")
