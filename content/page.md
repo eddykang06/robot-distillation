@@ -18,7 +18,7 @@ Robot-use agents reason in text before taking each action, which can make them s
 
 ## Teacher/student setup
 
-The teacher is PEAR's Qwen3.8-27B, trained with reinforcement learning in simulation to reason before outputting end-effector coordinates. Each student starts from Qwen3.5-9B with the teacher's chat template. An episode alternates rounds of observation (camera images and robot state), reasoning, and action.
+The teacher is [PEAR](https://arxiv.org/abs/2611.18562)'s Qwen3.8-27B, trained with reinforcement learning in simulation to reason before outputting end-effector coordinates. Each student starts from Qwen3.5-9B with the teacher's chat template. An episode alternates rounds of observation (camera images and robot state), reasoning, and action.
 
 ## Our distillation pipeline
 
