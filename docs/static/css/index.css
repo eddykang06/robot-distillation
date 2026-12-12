@@ -218,3 +218,20 @@ body {
   height: 1.6em; vertical-align: 2px; margin-left: 0.25rem; }
 #episode-viewer .ev-cap { background: #f6ecd8; color: #8a5a12; border-radius: 3px; padding: 0 0.15em; }
 #episode-viewer .ev-capnote { display: block; font-size: 0.85rem; color: var(--slate); }
+#episode-viewer .ev-badge { position: absolute; top: 0.6rem; left: 0.6rem; z-index: 2; display: flex; align-items: center;
+  gap: 0.45em; padding: 0.3em 0.75em; border-radius: 999px; font-family: 'Google Sans', sans-serif; font-size: 0.8rem;
+  background: rgba(255, 255, 255, 0.9); color: var(--slate); box-shadow: 0 1px 4px rgba(24, 44, 66, 0.12);
+  pointer-events: none; transition: background 0.3s, color 0.3s; }
+#episode-viewer .ev-badge .ev-pulse { flex: none; width: 0.55em; height: 0.55em; border-radius: 50%; background: #9aa9b8; }
+#episode-viewer .ev-badge.is-fired { background: #fbf1dd; color: #8a5a12; font-weight: 600; }
+#episode-viewer .ev-badge.is-fired .ev-pulse { background: #e0a33a; animation: ev-breathe 1.6s ease-in-out infinite; }
+#episode-viewer .ev-stage::after { content: ''; position: absolute; inset: 0; border-radius: 6px; pointer-events: none; z-index: 1; }
+#episode-viewer .ev-stage.is-firing::after { animation: ev-flash 0.9s ease-out 2; }
+#episode-viewer .ev-stage.is-firing .ev-badge { animation: ev-pop 0.5s ease-out; }
+@keyframes ev-breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(224, 163, 58, 0.55); } 50% { box-shadow: 0 0 0 0.4em rgba(224, 163, 58, 0); } }
+@keyframes ev-flash { 0% { box-shadow: inset 0 0 0 4px #e0a33a; } 100% { box-shadow: inset 0 0 0 4px rgba(224, 163, 58, 0); } }
+@keyframes ev-pop { 0% { transform: scale(0.9); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@media (max-width: 768px) { #episode-viewer .ev-badge { font-size: 0.7rem; top: 0.4rem; left: 0.4rem; }
+  #episode-viewer .ev-badge .ev-long { display: none; } }
+@media (prefers-reduced-motion: reduce) { #episode-viewer .ev-badge .ev-pulse, #episode-viewer .ev-stage.is-firing::after,
+  #episode-viewer .ev-stage.is-firing .ev-badge { animation: none !important; } }

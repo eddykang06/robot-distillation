@@ -13,7 +13,11 @@
   const CAP = 'I have thought about this long enough. I will act now and check the next observation.';
   const EXCERPT = 420;  // characters of a round's reasoning shown from its start and its end
   const cache = {};     // id -> {data, video}
-  let cur = null, round = -1, full = false, azimuth = -0.9, dragging = null, seeking = false;
+  const HOLD = 1800;    // ms playback holds when the thinking cap fires
+  let cur = null, round = -1, full = false, azimuth = -0.9, dragging = null, seeking = false, fired = null, hold = 0;
+  const badge = document.createElement('div');  // thinking-cap status over the video: armed, then fired
+  badge.className = 'ev-badge';
+  stage.appendChild(badge);
 
   const esc = (s) => s.replace(/[&<>]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
   const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
@@ -56,6 +60,8 @@
         `<div class="ev-seg${r.capped ? ' is-capped' : ''}" style="width:${100 * r.steps / ep.steps}%"
           title="Round ${i + 1}${r.capped ? ' (capped)' : ''}"></div>`
       ).join('') + '<div class="ev-fill"></div><div class="ev-head"></div>';
+      cur.capRound = ep.rounds.findIndex((r) => r.capped);
+      fired = null;
       entry.video.currentTime = 0;
       entry.video.play().catch(() => {});
       icon();
@@ -126,6 +132,10 @@
     };
     dot(pp[0], 4, '#fff', '#687c91'); tag(pp[0], 'start');
     dot(pp[pp.length - 1], 4, '#fff', '#182c42'); tag(pp[pp.length - 1], 'end');
+    if (cur.capRound >= 0) {
+      const p = pp[ep.rounds[cur.capRound].start * ep.frames_per_step];
+      dot(p, 5, '#e0a33a', '#fff'); tag(p, 'cap fired');
+    }
     dot(pp[frame], 5.5, '#147372', '#fff');
     // gizmo: the world axes, bottom left
     const gx = 26, gy = h - 24, L = 16;
@@ -149,7 +159,26 @@
     scrub.querySelector('.ev-fill').style.width = pct;
     time.textContent = `${clock(t)} / ${clock(dur)}`;
     draw(Math.min(ep.eef.length - 1, Math.round(t * ep.fps)));
+    capBadge(ep, s);
   }
+
+  // armed until playback reaches the capped round; then a flash, a short hold, and a badge that stays for the rest
+  function capBadge(ep, s) {
+    const c = cur.capRound, now = c >= 0 && s >= ep.rounds[c].start;
+    if (now === fired) return;
+    badge.hidden = c < 0;
+    if (c >= 0) badge.innerHTML = now
+      ? `<span class="ev-pulse"></span><span>Thinking cap fired<span class="ev-long"> in round ${c + 1}: reasoning stopped at 16,384 tokens</span></span>`
+      : '<span class="ev-pulse"></span><span>Thinking cap on<span class="ev-long">: 16,384 tokens per round</span></span>';
+    badge.classList.toggle('is-fired', now);
+    if (now && fired === false && !cur.video.paused && !scrub.dataset.drag) {
+      stage.classList.remove('is-firing'); void stage.offsetWidth; stage.classList.add('is-firing');
+      const v = cur.video; v.pause();
+      hold = setTimeout(() => { hold = 0; if (v === cur.video) v.play(); }, HOLD);
+    }
+    fired = now;
+  }
+  const unhold = () => { clearTimeout(hold); hold = 0; };
 
   function seek(e) {
     const ep = cur && cur.ep;
@@ -160,11 +189,15 @@
   }
 
   (function tick() { update(); requestAnimationFrame(tick); })();
-  play.addEventListener('click', () => cur && (cur.video.paused ? cur.video.play() : cur.video.pause()));
+  play.addEventListener('click', () => {
+    if (!cur) return;
+    if (hold) { unhold(); cur.video.play(); return; }  // play during the hold skips it
+    cur.video.paused ? cur.video.play() : cur.video.pause();
+  });
   toggle.addEventListener('click', () => { full = !full; showRound(round); });
   speed.addEventListener('change', () => { if (cur) cur.video.playbackRate = parseFloat(speed.value); });
   scrub.addEventListener('pointerdown', (e) => {
-    seeking = !!cur && !cur.video.paused; if (cur) cur.video.pause();
+    seeking = !!cur && (!cur.video.paused || !!hold); unhold(); if (cur) cur.video.pause();
     scrub.setPointerCapture(e.pointerId); seek(e); scrub.dataset.drag = '1';
   });
   scrub.addEventListener('pointermove', (e) => { if (scrub.dataset.drag) seek(e); });
@@ -177,6 +210,7 @@
     const id = li.dataset.id;
     $('.ev-body').hidden = !id;
     $('.ev-placeholder').hidden = !!id;
+    unhold();
     if (id) show(id); else if (cur) cur.video.pause();
   }));
   // load every episode up front so switching tabs is instant; start the first one
