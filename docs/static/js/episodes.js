@@ -10,6 +10,7 @@
   const action = $('.ev-action'), caption = $('.ev-caption'), canvas = $('.ev-plot');
   const ICON_PLAY = '<svg viewBox="0 0 10 10" width="10" height="10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg>';
   const ICON_PAUSE = '<svg viewBox="0 0 10 10" width="10" height="10"><path d="M2 1h2v8H2zM6 1h2v8H6z" fill="currentColor"/></svg>';
+  const CAP = 'I have thought about this long enough. I will act now and check the next observation.';
   const EXCERPT = 420;  // characters of a round's reasoning shown from its start and its end
   const cache = {};     // id -> {data, video}
   let cur = null, round = -1, full = false, azimuth = -0.9, dragging = null, seeking = false;
@@ -49,9 +50,11 @@
       const suite = ep.env.suite.replace('libero_', 'LIBERO-');
       caption.innerHTML = `${esc(suite)}, task ${ep.env.task_id}, initial state ${ep.env.trial_id}
         &middot; &ldquo;${esc(ep.task)}&rdquo;
-        <span class="tag is-rounded ${ep.success ? 'is-success' : 'is-danger'} is-light">${ep.success ? 'success' : 'failure'}</span>`;
+        <span class="tag is-rounded ${ep.success ? 'is-success' : 'is-danger'} is-light">${ep.success ? 'success' : 'failure'}</span>${
+        ep.note ? `<span class="ev-capnote">${esc(ep.note)}</span>` : ''}`;
       scrub.innerHTML = ep.rounds.map((r, i) =>
-        `<div class="ev-seg" style="width:${100 * r.steps / ep.steps}%" title="Round ${i + 1}"></div>`
+        `<div class="ev-seg${r.capped ? ' is-capped' : ''}" style="width:${100 * r.steps / ep.steps}%"
+          title="Round ${i + 1}${r.capped ? ' (capped)' : ''}"></div>`
       ).join('') + '<div class="ev-fill"></div><div class="ev-head"></div>';
       entry.video.currentTime = 0;
       entry.video.play().catch(() => {});
@@ -63,7 +66,8 @@
     const ep = cur.ep, r = ep.rounds[i], text = r.reasoning;
     round = i;
     head.innerHTML = `Round ${i + 1} of ${ep.rounds.length}
-      <span class="ev-meta">&middot; ${r.steps} steps &middot; ${esc(r.outcome)}</span>`;
+      <span class="ev-meta">&middot; ${r.steps} steps &middot; ${esc(r.outcome)}</span>${
+      r.capped ? ' <span class="tag is-rounded ev-captag">capped at 16,384 tokens</span>' : ''}`;
     const short = text.length <= 2 * EXCERPT + 50;
     if (full || short) {
       reasoning.innerHTML = esc(text);
@@ -72,7 +76,8 @@
       reasoning.innerHTML = `${esc(text.slice(0, a))}<span class="ev-gap"> [&hellip; ${
         (b - a).toLocaleString()} characters &hellip;] </span>${esc(text.slice(b + 1))}`;
     }
-    reasoning.scrollTop = 0;
+    reasoning.innerHTML = reasoning.innerHTML.replace(CAP, '<span class="ev-cap">$&</span>');
+    reasoning.scrollTop = r.capped ? reasoning.scrollHeight : 0;  // a capped round opens at its cap point
     toggle.style.visibility = short ? 'hidden' : 'visible';
     toggle.textContent = full ? 'Show excerpt' : 'Show full reasoning';
     const a = r.action.arm, g = r.action.gripper;

@@ -212,3 +212,9 @@ body {
   #episode-viewer .ev-time { min-width: 0; }
   #episode-viewer .ev-reasoning { height: 12rem; }
 }
+#episode-viewer .ev-seg.is-capped { background: #ecdcbc; }
+#episode-viewer .ev-seg.is-capped.is-active { background: #d9b97c; }
+#episode-viewer .ev-captag { background: #f6ecd8; color: #8a5a12; font-family: 'Google Sans', sans-serif; font-size: 0.72rem;
+  height: 1.6em; vertical-align: 2px; margin-left: 0.25rem; }
+#episode-viewer .ev-cap { background: #f6ecd8; color: #8a5a12; border-radius: 3px; padding: 0 0.15em; }
+#episode-viewer .ev-capnote { display: block; font-size: 0.85rem; color: var(--slate); }
