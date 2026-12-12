@@ -1,2 +1,7 @@
+# build output (deployed by GitHub Actions)
 docs/index.html
 __pycache__/
+# local editor and OS files
+.obsidian/
+.trash/
+.DS_Store
