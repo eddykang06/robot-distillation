@@ -12,7 +12,7 @@ figure_caption: We distill a 27B robot-use agent into a 9B student with supervis
 
 # Abstract
 
-Robot-use agents reason in text before taking each action, which can make them slow. We distill a  27B robot-use agent recently released by [Tang et al., 2026](https://arxiv.org/abs/2611.18562) into a Qwen3.5-9B student viasupervised fine-tuning (SFT) and on-policy distillation (OPD), in which the teacher scores every token of the student's own simulated rollouts. On 400 matched LIBERO episodes, OPD raises success from 53.50% to 58.75%. The students decode about 1.6× as fast as the teacher on H200s, but repeated reasoning makes their average episode slower. A 16,384-token cap per reasoning round raises the distilled student's success to 61.50% and cuts its mean time from 12.6 to 9.9 minutes per episode, below the teacher's 10.6.
+Robot-use agents reason in text before taking each action, which can make them slow. We distill a 27B robot-use agent recently released by [Tang et al., 2026](https://arxiv.org/abs/2611.18562) into a Qwen3.5-9B student via supervised fine-tuning (SFT) and on-policy distillation (OPD), in which the teacher scores every token of the student's own simulated rollouts. On 400 matched LIBERO episodes, OPD raises success from 53.50% to 58.75%. The students decode about 1.6× as fast as the teacher on H200s, but repeated reasoning makes their average episode slower. A 16,384-token cap per reasoning round raises the distilled student's success to 61.50% and cuts its mean time from 12.6 to 9.9 minutes per episode, below the teacher's 10.6.
 
 # Method
 
@@ -38,7 +38,7 @@ whose expectation is the negative reverse KL to the teacher. No task reward is u
 
 # Results
 
-## Accuracy 
+## Accuracy
 
 Success (%) on 400 LIBERO episodes (every fifth initial state) and mean time per episode on a separate 80-episode timing set on H200s. Speedup is the teacher's time divided by the model's.
 
@@ -50,13 +50,14 @@ Success (%) on 400 LIBERO episodes (every fifth initial state) and mean time per
 | Compressed SFT | 70 | 82 | 44 | 33 | 57.25 | 12.2 | 0.87 |
 | SFT + OPD | 79 | 87 | 46 | 23 | 58.75 | 12.6 | 0.84 |
 | SFT + OPD + thinking cap | 81 | 89 | 50 | 26 | **61.50** | **9.9** | **1.07** |
+
 OPD raises success over SFT by 5.25 points (54 episodes solved only by OPD vs. 33 only by SFT, exact McNemar $p = 0.031$). The thinking cap adds 2.75 more.
 
-## Speed 
+## Speed
 
 Students decode 1.6× as fast as the teacher (148 vs. 92 tokens/s) and finish successful episodes 1.3–1.6× faster, but more of their episodes loop until the token budget (9 of 80 for the teacher, 21 for SFT, 30 for OPD). With the cap, OPD is the only student faster per episode than the teacher.
 
-## Generalization 
+## Generalization
 
 On 480 LIBERO-Pro episodes with perturbed tasks, OPD reaches 48.54% vs. 44.79% for SFT and 61.67% for the teacher ($p = 0.10$, not significant).
 
