@@ -8,6 +8,10 @@
   <link rel="stylesheet" href="./static/css/bulma.min.css">
   <link rel="stylesheet" href="./static/css/index.css">
   <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+          onload="renderMathInElement(document.body)"></script>
 </head>
 <body>
 
@@ -103,8 +107,11 @@
             compound in closed loop. OPD trains on the student's own episodes: the student acts in LIBERO, the frozen
             teacher scores every generated token in one forward pass, and the student takes a clipped policy-gradient
             step on the per-token advantage
-            <i>A<sub>t</sub></i> = log &pi;<sub>teacher</sub>(<i>x<sub>t</sub></i> | <i>x</i><sub>&lt;t</sub>) &minus;
-            log &pi;<sub>&theta;</sub>(<i>x<sub>t</sub></i> | <i>x</i><sub>&lt;t</sub>),
+          </p>
+          <p>\[
+            A_t = \log \pi_{\text{teacher}}(x_t \mid x_{&lt;t}) - \log \pi_\theta(x_t \mid x_{&lt;t}),
+          \]</p>
+          <p>
             whose expectation is the negative reverse KL to the teacher. No task reward is used. We run 100 updates of
             32 episodes from the SFT checkpoint.
           </p>
@@ -139,13 +146,13 @@
           </table>
           <ul>
             <li><b>Accuracy.</b> OPD raises success over SFT by 5.25 points (54 episodes solved only by OPD vs. 33 only
-              by SFT, exact McNemar <i>p</i> = 0.031). The thinking cap adds 2.75 more.</li>
+              by SFT, exact McNemar \(p = 0.031\)). The thinking cap adds 2.75 more.</li>
             <li><b>Speed.</b> Students decode 1.6&times; as fast as the teacher (148 vs. 92 tokens/s) and finish
               successful episodes 1.3&ndash;1.6&times; faster, but more of their episodes loop until the token budget
               (9 of 80 for the teacher, 21 for SFT, 30 for OPD). With the cap, OPD is the only student faster per episode
               than the teacher.</li>
             <li><b>Generalization.</b> On 480 LIBERO-Pro episodes with perturbed tasks, OPD reaches 48.54% vs. 44.79%
-              for SFT and 61.67% for the teacher (<i>p</i> = 0.10, not significant).</li>
+              for SFT and 61.67% for the teacher (\(p = 0.10\), not significant).</li>
             <li><b>Limitations.</b> 320 of the 400 LIBERO episodes use initial states in OPD's training pool, and
               variation across training seeds is unmeasured.</li>
           </ul>
