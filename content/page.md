@@ -3,7 +3,7 @@ title: On-Policy Distillation for Robot-Use Agents
 authors: Eric Ge*, Eddy Kang*, Sophie Zeng*, Jennie Pan*
 affiliation: Harvard University
 equal_contribution: Equal contribution
-paper:
+paper: https://eddykang.com/images/robot-distillation.pdf
 code: https://github.com/ericjkge/robot-distillation
 figure: static/images/pipeline.png
 figure_alt: Our distillation pipeline: supervised fine-tuning, on-policy distillation, and the thinking cap
